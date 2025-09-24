@@ -1,5 +1,4 @@
 ---
-
 - name: Set fact is_container
   ansible.builtin.set_fact:
     is_container: true
@@ -8,11 +7,22 @@
       (ansible_virtualization_type == "docker" or ansible_virtualization_type == "containerd")
     )
 
+- name: Check if teleport is already installed.
+  ansible.builtin.command:
+    cmd: teleport version
+  failed_when: teleport_installed.rc not in [0,1,2]
+  changed_when: false
+  register: teleport_installed
+
 - name: "Lookup the cloud server version if none was provided"
   ansible.builtin.include_tasks: detect_cloud_version.yml
   when:
     - teleport_autodetect_version
-    - not teleport_version | string
+    - teleport_version == ""
+
+- name: Set teleport_update
+  ansible.builtin.set_fact:
+    teleport_update: "{{ teleport_version not in teleport_installed.stdout }}"
 
 - name: "Check if a teleport configuration is present"
   ansible.builtin.stat:
@@ -21,7 +31,7 @@
 
 - name: "Save the precedent configuration or erase database artifacts"
   ansible.builtin.include_tasks: auth_conf.yml
-  when: teleport_config_file.stat.exists
+  when: teleport_config_file.stat.exists is true
 
 - name: "Dispatch on installation method"
   ansible.builtin.include_tasks: "{{ 'install_via_' + teleport_install_method + '.yml' }}"
@@ -41,3 +51,19 @@
 - name: "Configure systemd service"
   ansible.builtin.include_tasks: "systemd.yml"
   when: teleport_control_systemd
+
+- name: 'Check teleport managed updates status'
+  ansible.builtin.command:
+    cmd: 'teleport-update status'
+  changed_when: false
+  # Unfortunately on v16, the first invocation of 'teleport-update status'
+  # before a 'teleport-update enable', will fails.
+  failed_when: false
+  register: teleport_managed_updates_status
+  when: teleport_managed_updates
+
+- name: 'Enable teleport managed updates'
+  ansible.builtin.command:
+    cmd: 'teleport-update enable --group {{ teleport_updates_group }}'
+  changed_when: true
+  when: teleport_managed_updates

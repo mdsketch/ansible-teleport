@@ -1,7 +1,7 @@
 ---
 teleport_nodename: ""
 teleport_autodetect_version: false
-teleport_version: "{{ '15.4.11' if not teleport_autodetect_version }}"
+teleport_version: "{{ '18.1.8' if not teleport_autodetect_version else '' }}"
 teleport_architecture: "amd64-bin"
 # apt is supported.
 teleport_install_method: "tar"
@@ -29,7 +29,9 @@ teleport_ssh_commands:
 teleport_proxy_server: ""
 teleport_control_systemd: yes
 teleport_template_config: yes
-# Default dont change
-update_teleport: no
+teleport_managed_updates: yes
+teleport_force_reinstall: no
+teleport_updates_group: 'default'
 
+# Default dont change
 is_container: false

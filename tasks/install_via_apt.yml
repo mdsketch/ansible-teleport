@@ -8,7 +8,7 @@
         teleport_pkgs: >-
           {% if teleport_edition == "oss" %}teleport{%
              elif teleport_edition == "enterprise" %}teleport-ent{%
-             else %}teleport-ent=v{{ teleport_version }} teleport-ent-updater{% endif %}
+             else %}teleport-ent=v{{ teleport_version }}{% endif %}
 
     - name: "Install the pgp keys of info@gravitational.com"
       ansible.builtin.copy:
@@ -26,10 +26,16 @@
         group: "root"
         mode: "0644"
 
+    - name: "Un-install teleport"
+      ansible.builtin.apt:
+        name: "{{ teleport_pkgs }}"
+        state: "absent"
+      when: teleport_force_reinstall
+
     - name: "Install teleport"
       ansible.builtin.apt:
         name: "{{ teleport_pkgs }}"
-        state: latest # noqa: package-latest
+        state: "{{ 'latest' if teleport_update else 'present' }}" # noqa: package-latest
         force_apt_get: true
         update_cache: true
       notify: Reload_Teleport
