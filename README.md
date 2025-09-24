@@ -133,9 +133,8 @@ Default `default`. Managed update group for this agent installation.
 
 ## Upgrading Teleport
 
-If managed updates are enabled, teleport should update itself to your server version and no further action is done.
-
-## Idempotence
+If managed updates are enabled, and configured server side, the agent should
+update itself to your server version and no further action is done. You can also use this role to upgrade an agent version.
 
 When performing an upgrade, a backup of the current configuration file in `teleport_config_path` will be created and a new configuration file templated in its place. When doing this a `teleport_auth_token` and `teleport_ca_pin` do not need to be provided, as they are pulled from the existing configuration file, and then templated into the new configuration file.
 
