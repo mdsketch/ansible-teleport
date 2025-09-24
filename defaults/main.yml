@@ -31,6 +31,7 @@ teleport_control_systemd: yes
 teleport_template_config: yes
 teleport_managed_updates: yes
 teleport_force_reinstall: no
+teleport_updates_group: 'default'
 
 # Default dont change
 is_container: false

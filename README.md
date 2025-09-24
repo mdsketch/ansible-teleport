@@ -126,6 +126,11 @@ teleport_force_reinstall
 ```
 Default `no`. Force reinstallation if teleport is already installed.
 
+```
+teleport_updates_group
+```
+Default `default`. Managed update group for this agent installation.
+
 ## Upgrading Teleport
 
 If managed updates are enabled, teleport should update itself to your server version and no further action is done.

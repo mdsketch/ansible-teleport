@@ -64,10 +64,6 @@
 
 - name: 'Enable teleport managed updates'
   ansible.builtin.command:
-    cmd: 'teleport-update enable'
+    cmd: 'teleport-update enable --group {{ teleport_updates_group }}'
   changed_when: true
-  when: >-
-    teleport_managed_updates and
-    teleport_managed_updates_status.stdout
-    | regex_search('enabled.*true', ignorecase=true)
-    is falsy
+  when: teleport_managed_updates
